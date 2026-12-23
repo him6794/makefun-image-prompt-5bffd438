@@ -26,6 +26,12 @@ const TEXT = `${PROMPT_LINE}\n${DETAIL_LINE}`;
 const BANNED = /\b(beautiful|stunning|realistic|highly detailed|8k|masterpiece)\b/i;
 const MAX_TOTAL_CHARS = 140;
 
+// Second revision (same session): the forced-detail check now requires
+// both halves of the detail to be forced -- the "scuffed edges" surface
+// and the "low ... daylight" lighting -- instead of only the surface.
+const DETAIL_SURFACE = 'scuffed edges';
+const DETAIL_LIGHTING = 'low raking daylight';
+
 function fail(message: string): never {
   throw new Error(message);
 }
@@ -34,7 +40,7 @@ const lines = TEXT.split('\n');
 if (lines.length !== 2 || lines.some((l) => l.trim().length === 0)) {
   fail(`expected exactly 2 non-empty lines, got ${lines.length}`);
 }
-if (!PROMPT_LINE.includes(DETAIL_LINE.split(' catching')[0])) {
+if (!PROMPT_LINE.includes(DETAIL_SURFACE) || !PROMPT_LINE.includes(DETAIL_LIGHTING)) {
   fail('detail line is not forced by the prompt line');
 }
 if ((PROMPT_LINE.match(/\[|\]/g) ?? []).length !== 2 || !PROMPT_LINE.includes('[subject]')) {
